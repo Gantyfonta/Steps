@@ -159,7 +159,7 @@ function updateStats() {
   if (goalPercentEl) goalPercentEl.textContent = `${displayPercent}%`;
   
   if (goalCircle) {
-    const circumference = 2 * Math.PI * 34; // r=34
+    const circumference = 2 * Math.PI * 50; // r=50
     const offset = circumference - (displayPercent / 100) * circumference;
     goalCircle.style.strokeDasharray = `${circumference}`;
     goalCircle.style.strokeDashoffset = `${offset}`;
@@ -195,21 +195,21 @@ function renderChart() {
     const heightPercent = (d.count / maxSteps) * 100;
     
     const barGroup = document.createElement('div');
-    barGroup.className = 'chart-bar-group flex flex-col items-center gap-4 flex-1 group';
+    barGroup.className = 'chart-bar-group flex flex-col items-center gap-6 flex-1 group';
     
     const barWrapper = document.createElement('div');
-    barWrapper.className = 'w-full h-40 bg-neutral-50/50 rounded-xl flex items-end overflow-hidden relative shadow-inner';
+    barWrapper.className = 'w-full h-56 bg-neutral-50/50 rounded-[1.25rem] flex items-end overflow-hidden relative shadow-inner border border-neutral-50';
     
     const bar = document.createElement('div');
-    bar.className = 'w-full bg-neutral-900 chart-bar-transition group-hover:bg-neutral-800';
+    bar.className = 'w-full bg-neutral-900 chart-bar-transition group-hover:bg-accent';
     bar.style.height = '0%'; 
 
     const label = document.createElement('span');
-    label.className = 'text-[8px] font-mono text-neutral-300 uppercase tracking-widest';
+    label.className = 'text-[8px] font-mono text-neutral-300 uppercase tracking-[0.2em]';
     label.textContent = d.date;
 
     const tooltip = document.createElement('div');
-    tooltip.className = 'absolute bottom-full mb-3 left-1/2 -translate-x-1/2 bg-neutral-900 text-white text-[8px] font-mono uppercase tracking-widest px-3 py-1.5 rounded-sm opacity-0 group-hover:opacity-100 transition-all translate-y-2 group-hover:translate-y-0 whitespace-nowrap pointer-events-none z-10 shadow-xl';
+    tooltip.className = 'absolute bottom-full mb-3 left-1/2 -translate-x-1/2 bg-neutral-900 text-white text-[8px] font-mono uppercase tracking-widest px-3 py-2 rounded-lg opacity-0 group-hover:opacity-100 transition-all translate-y-2 group-hover:translate-y-0 whitespace-nowrap pointer-events-none z-20 shadow-2xl';
     tooltip.textContent = `${d.count.toLocaleString()} STEPS`;
 
     barWrapper.appendChild(bar);
@@ -221,7 +221,7 @@ function renderChart() {
     // Staggered animation
     setTimeout(() => {
       bar.style.height = `${heightPercent}%`;
-    }, 100 + (index * 50));
+    }, 200 + (index * 70));
   });
 }
 
@@ -232,34 +232,38 @@ function renderHistory() {
   const entries = tracker.getEntries();
   
   if (entries.length === 0) {
-    list.innerHTML = `<div class="text-neutral-300 font-mono text-[10px] uppercase tracking-[0.2em] py-12 text-center border border-dashed border-neutral-200 rounded-2xl">History is currently blank</div>`;
+    list.innerHTML = `<div class="p-16 text-neutral-300 font-mono text-[9px] uppercase tracking-[0.3em] text-center bg-white/50 border border-dashed border-neutral-100 rounded-[2rem]">Archives are currently void</div>`;
     return;
   }
 
   list.innerHTML = '';
   entries.forEach((entry, index) => {
     const item = document.createElement('div');
-    item.className = 'group flex justify-between items-center py-5 px-6 border border-transparent hover:border-neutral-100 hover:bg-white hover:shadow-[0_10px_30px_rgba(0,0,0,0.02)] transition-all rounded-[1.5rem] opacity-0 translate-y-4';
+    item.className = 'group flex justify-between items-center py-6 px-8 bg-white border border-neutral-100 hover:border-accent/20 hover:shadow-[0_20px_50px_rgba(99,102,241,0.05)] transition-all rounded-[2rem] opacity-0 translate-y-4';
     
     // Animation
     setTimeout(() => {
       item.classList.remove('opacity-0', 'translate-y-4');
       item.classList.add('opacity-100', 'translate-y-0');
-    }, index * 40);
+    }, index * 60);
 
     const dateFormatted = format(parseISO(entry.date), 'MMMM do, yyyy');
     
     item.innerHTML = `
-      <div class="flex items-center gap-6">
-        <div class="w-10 h-10 rounded-2xl bg-neutral-50 flex items-center justify-center text-neutral-400 group-hover:bg-neutral-900 group-hover:text-white transition-colors duration-500">
-           <i data-lucide="calendar" class="w-4 h-4"></i>
+      <div class="flex items-center gap-8">
+        <div class="w-12 h-12 rounded-2xl bg-neutral-50 flex items-center justify-center text-neutral-400 group-hover:bg-accent group-hover:text-white transition-all duration-700 cubic-bezier(0.16, 1, 0.3, 1)">
+           <i data-lucide="calendar" class="w-5 h-5"></i>
         </div>
         <div>
-          <p class="text-[11px] font-bold uppercase tracking-widest text-neutral-900">${dateFormatted}</p>
-          <p class="text-[9px] text-neutral-400 font-mono uppercase tracking-[0.1em] mt-1">${entry.count.toLocaleString()} STEPS RECORDED</p>
+          <p class="text-[12px] font-bold uppercase tracking-widest text-neutral-900">${dateFormatted}</p>
+          <div class="flex items-center gap-3 mt-1.5">
+            <p class="text-[10px] text-accent font-mono uppercase tracking-widest font-bold">${entry.count.toLocaleString()} STEPS</p>
+            <span class="w-1 h-1 bg-neutral-100 rounded-full"></span>
+            <p class="text-[9px] text-neutral-300 font-mono uppercase tracking-widest">Logged at sync</p>
+          </div>
         </div>
       </div>
-      <button class="delete-btn opacity-0 group-hover:opacity-100 transition-all p-3 text-neutral-200 hover:text-red-500 hover:bg-red-50 rounded-xl" data-id="${entry.id}">
+      <button class="delete-btn opacity-0 group-hover:opacity-100 transition-all p-3 text-neutral-200 hover:text-red-500 hover:bg-red-50 rounded-2xl" data-id="${entry.id}">
         <i data-lucide="trash-2" class="w-4 h-4"></i>
       </button>
     `;
