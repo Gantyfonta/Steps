@@ -54,6 +54,38 @@ class StepTracker {
     return [...this.entries].sort((a, b) => compareDesc(parseISO(a.date), parseISO(b.date)));
   }
 
+  public getStreak(): number {
+    if (this.entries.length === 0) return 0;
+    
+    const sortedDates = this.entries
+      .map(e => parseISO(e.date))
+      .sort((a, b) => compareDesc(a, b));
+      
+    let streak = 0;
+    let checkDate = startOfToday();
+    
+    // Check if today or yesterday exists to start streak
+    const hasToday = sortedDates.some(d => isSameDay(d, checkDate));
+    const hasYesterday = sortedDates.some(d => isSameDay(d, subDays(checkDate, 1)));
+    
+    if (!hasToday && !hasYesterday) return 0;
+    
+    if (!hasToday) checkDate = subDays(checkDate, 1);
+
+    for (let i = 0; i < 1000; i++) { // Safety break
+      const current = subDays(checkDate, streak);
+      const found = sortedDates.some(d => isSameDay(d, current));
+      
+      if (found) {
+        streak++;
+      } else {
+        break;
+      }
+    }
+    
+    return streak;
+  }
+
   public getStats() {
     if (this.entries.length === 0) return { total: 0, average: 0 };
     
@@ -103,26 +135,43 @@ function initIcons() {
 
 function updateStats() {
   const { total, average } = tracker.getStats();
+  const streak = tracker.getStreak();
+  
   const avgEl = document.getElementById('avg-steps');
   const totalEl = document.getElementById('total-steps');
   const goalPercentEl = document.getElementById('goal-percent');
   const goalCircle = document.getElementById('goal-circle') as unknown as SVGCircleElement | null;
+  const streakEl = document.getElementById('streak-count');
+  const topProgress = document.getElementById('top-progress');
   
   if (avgEl) avgEl.textContent = average.toLocaleString();
   if (totalEl) totalEl.textContent = total.toLocaleString();
+  if (streakEl) streakEl.textContent = streak.toString();
 
   // Today's Goal (Default 10,000)
   const todayEntry = tracker.getEntries().find(e => isSameDay(parseISO(e.date), startOfToday()));
   const todaySteps = todayEntry ? todayEntry.count : 0;
   const goal = 10000;
-  const percent = Math.min(Math.round((todaySteps / goal) * 100), 100);
+  const percentRaw = (todaySteps / goal) * 100;
+  const percent = Math.min(Math.round(percentRaw), 100 * 100); // Allow over 100 visually if we want, but capped for now
+  const displayPercent = Math.min(Math.round(percentRaw), 100);
+
+  if (goalPercentEl) goalPercentEl.textContent = `${displayPercent}%`;
   
-  if (goalPercentEl) goalPercentEl.textContent = `${percent}%`;
   if (goalCircle) {
-    const circumference = 2 * Math.PI * 20; // r=20
-    const offset = circumference - (percent / 100) * circumference;
+    const circumference = 2 * Math.PI * 34; // r=34
+    const offset = circumference - (displayPercent / 100) * circumference;
     goalCircle.style.strokeDasharray = `${circumference}`;
     goalCircle.style.strokeDashoffset = `${offset}`;
+  }
+
+  if (topProgress) {
+    topProgress.style.width = `${displayPercent}%`;
+    if (displayPercent >= 100) {
+      topProgress.classList.add('glow-finish');
+    } else {
+      topProgress.classList.remove('glow-finish');
+    }
   }
 }
 
@@ -132,36 +181,36 @@ function renderChart() {
   if (!container || !emptyMsg) return;
 
   const data = tracker.getPastWeekData();
-  const maxSteps = Math.max(...data.map(d => d.count), 5000); // Min scale of 5000
+  const maxSteps = Math.max(...data.map(d => d.count), 5000); 
 
-  // Check if all are zero
   const hasData = data.some(d => d.count > 0);
-  emptyMsg.style.display = hasData ? 'none' : 'flex';
+  emptyMsg.style.opacity = hasData ? '0' : '1';
+  emptyMsg.style.pointerEvents = hasData ? 'none' : 'auto';
 
   // Clear existing bars
   const existingBars = container.querySelectorAll('.chart-bar-group');
   existingBars.forEach(b => b.remove());
 
-  data.forEach(d => {
+  data.forEach((d, index) => {
     const heightPercent = (d.count / maxSteps) * 100;
     
     const barGroup = document.createElement('div');
-    barGroup.className = 'chart-bar-group flex flex-col items-center gap-2 flex-1 group';
+    barGroup.className = 'chart-bar-group flex flex-col items-center gap-4 flex-1 group';
     
     const barWrapper = document.createElement('div');
-    barWrapper.className = 'w-full h-32 bg-neutral-50 rounded-lg flex items-end overflow-hidden relative';
+    barWrapper.className = 'w-full h-40 bg-neutral-50/50 rounded-xl flex items-end overflow-hidden relative shadow-inner';
     
     const bar = document.createElement('div');
-    bar.className = 'w-full bg-neutral-900 chart-bar-transition group-hover:bg-neutral-700';
-    bar.style.height = '0%'; // Start at 0 for animation
+    bar.className = 'w-full bg-neutral-900 chart-bar-transition group-hover:bg-neutral-800';
+    bar.style.height = '0%'; 
 
     const label = document.createElement('span');
-    label.className = 'text-[9px] font-mono text-neutral-400 uppercase tracking-tighter';
+    label.className = 'text-[8px] font-mono text-neutral-300 uppercase tracking-widest';
     label.textContent = d.date;
 
     const tooltip = document.createElement('div');
-    tooltip.className = 'absolute bottom-full mb-2 left-1/2 -translate-x-1/2 bg-neutral-900 text-white text-[9px] px-2 py-1 rounded opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap pointer-events-none z-10';
-    tooltip.textContent = `${d.count.toLocaleString()} steps`;
+    tooltip.className = 'absolute bottom-full mb-3 left-1/2 -translate-x-1/2 bg-neutral-900 text-white text-[8px] font-mono uppercase tracking-widest px-3 py-1.5 rounded-sm opacity-0 group-hover:opacity-100 transition-all translate-y-2 group-hover:translate-y-0 whitespace-nowrap pointer-events-none z-10 shadow-xl';
+    tooltip.textContent = `${d.count.toLocaleString()} STEPS`;
 
     barWrapper.appendChild(bar);
     barWrapper.appendChild(tooltip);
@@ -169,10 +218,10 @@ function renderChart() {
     barGroup.appendChild(label);
     container.appendChild(barGroup);
 
-    // Trigger animation
+    // Staggered animation
     setTimeout(() => {
       bar.style.height = `${heightPercent}%`;
-    }, 50);
+    }, 100 + (index * 50));
   });
 }
 
@@ -183,28 +232,34 @@ function renderHistory() {
   const entries = tracker.getEntries();
   
   if (entries.length === 0) {
-    list.innerHTML = `<div class="text-neutral-400 font-mono text-xs uppercase tracking-widest py-8 border-t border-neutral-200 text-center">No logs found</div>`;
+    list.innerHTML = `<div class="text-neutral-300 font-mono text-[10px] uppercase tracking-[0.2em] py-12 text-center border border-dashed border-neutral-200 rounded-2xl">History is currently blank</div>`;
     return;
   }
 
   list.innerHTML = '';
-  entries.forEach(entry => {
+  entries.forEach((entry, index) => {
     const item = document.createElement('div');
-    item.className = 'group flex justify-between items-center py-4 border-t border-neutral-200 hover:bg-neutral-50 px-2 -mx-2 transition-colors transition-rounded rounded-xl';
+    item.className = 'group flex justify-between items-center py-5 px-6 border border-transparent hover:border-neutral-100 hover:bg-white hover:shadow-[0_10px_30px_rgba(0,0,0,0.02)] transition-all rounded-[1.5rem] opacity-0 translate-y-4';
     
+    // Animation
+    setTimeout(() => {
+      item.classList.remove('opacity-0', 'translate-y-4');
+      item.classList.add('opacity-100', 'translate-y-0');
+    }, index * 40);
+
     const dateFormatted = format(parseISO(entry.date), 'MMMM do, yyyy');
     
     item.innerHTML = `
-      <div class="flex items-center gap-4">
-        <div class="w-8 h-8 rounded-full border border-neutral-200 flex items-center justify-center text-neutral-400">
+      <div class="flex items-center gap-6">
+        <div class="w-10 h-10 rounded-2xl bg-neutral-50 flex items-center justify-center text-neutral-400 group-hover:bg-neutral-900 group-hover:text-white transition-colors duration-500">
            <i data-lucide="calendar" class="w-4 h-4"></i>
         </div>
         <div>
-          <p class="text-sm font-medium">${dateFormatted}</p>
-          <p class="text-xs text-neutral-400 font-mono">${entry.count.toLocaleString()} STEPS</p>
+          <p class="text-[11px] font-bold uppercase tracking-widest text-neutral-900">${dateFormatted}</p>
+          <p class="text-[9px] text-neutral-400 font-mono uppercase tracking-[0.1em] mt-1">${entry.count.toLocaleString()} STEPS RECORDED</p>
         </div>
       </div>
-      <button class="delete-btn opacity-0 group-hover:opacity-100 transition-opacity p-2 text-neutral-300 hover:text-red-500" data-id="${entry.id}">
+      <button class="delete-btn opacity-0 group-hover:opacity-100 transition-all p-3 text-neutral-200 hover:text-red-500 hover:bg-red-50 rounded-xl" data-id="${entry.id}">
         <i data-lucide="trash-2" class="w-4 h-4"></i>
       </button>
     `;

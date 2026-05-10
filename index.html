@@ -8,123 +8,153 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
   </head>
-  <body class="bg-[#F5F5F5] font-sans text-neutral-900 selection:bg-neutral-900 selection:text-white">
-    <div id="app" class="max-w-4xl mx-auto px-6 py-12 md:py-24">
+  <body class="bg-[#F8F9FA] font-sans text-neutral-900 selection:bg-neutral-900 selection:text-white overflow-x-hidden">
+    <!-- Progress Indicator (Top Finish Line) -->
+    <div id="top-progress" class="fixed top-0 left-0 h-1 bg-neutral-900 z-50 transition-all duration-1000 ease-out" style="width: 0%"></div>
+
+    <div id="app" class="max-w-5xl mx-auto px-6 py-12 md:py-24">
       <!-- Header -->
-      <header class="mb-16 flex justify-between items-end">
-        <div>
-          <h1 id="brand-logo" class="text-xs font-bold uppercase tracking-[0.2em] mb-2 flex items-center gap-2">
-            <span class="w-2 h-2 bg-neutral-900 rounded-full"></span>
-            StepStride
+      <header class="mb-20 flex flex-col md:flex-row justify-between items-start md:items-end gap-6 stagger-in">
+        <div class="stagger-index-1">
+          <h1 id="brand-logo" class="text-[10px] font-bold uppercase tracking-[0.3em] mb-4 flex items-center gap-2 opacity-60">
+            <span class="w-1.5 h-1.5 bg-neutral-900 rounded-full animate-pulse"></span>
+            Movement System v1.0
           </h1>
-          <p class="text-4xl md:text-6xl font-light tracking-tight leading-none">Your daily movement,<br/><span class="text-neutral-400 italic">quantified.</span></p>
+          <p class="text-5xl md:text-7xl font-light tracking-tighter leading-[0.85] text-neutral-900">
+            Step<span class="italic text-neutral-300 font-serif lowercase">Stride</span>
+          </p>
         </div>
-        <div class="hidden md:block text-right">
-          <p id="current-date" class="font-mono text-xs text-neutral-400 uppercase tracking-wider"></p>
+        <div class="text-left md:text-right stagger-index-2">
+          <p id="current-date" class="font-mono text-[11px] text-neutral-400 uppercase tracking-[0.2em] mb-1"></p>
+          <div class="flex items-center gap-2 md:justify-end">
+            <span id="streak-count" class="font-mono text-xl text-neutral-900">0</span>
+            <span class="text-[9px] uppercase font-bold text-neutral-400 tracking-wider">Day Streak</span>
+          </div>
         </div>
       </header>
 
-      <!-- Main Layout: Grid -->
-      <div class="grid grid-cols-1 md:grid-cols-12 gap-8 md:gap-12">
+      <!-- Main Layout -->
+      <main class="grid grid-cols-1 lg:grid-cols-12 gap-16 lg:gap-24">
         
-        <!-- Action Column (Log Steps) -->
-        <div class="md:col-span-5 space-y-12">
-          <section>
-            <h2 class="text-xs font-semibold uppercase tracking-widest text-neutral-400 mb-6">Log Activity</h2>
-            <form id="step-form" class="space-y-4">
-              <div class="group border-b border-neutral-300 focus-within:border-neutral-900 transition-colors py-2">
-                <label for="step-count" class="block text-[10px] uppercase font-bold text-neutral-400 mb-1">Steps Count</label>
+        <!-- Left Side: Input & Primary Metrics -->
+        <div class="lg:col-span-5 space-y-16 stagger-in">
+          <section class="stagger-index-2">
+            <div class="flex items-center justify-between mb-8">
+              <h2 class="text-[10px] font-bold uppercase tracking-widest text-neutral-400">Log Movement</h2>
+              <div class="h-px flex-1 bg-neutral-100 ml-4"></div>
+            </div>
+            <form id="step-form" class="space-y-8">
+              <div class="relative group border-b border-neutral-200 focus-within:border-neutral-900 transition-all duration-500 py-2">
+                <label for="step-count" class="block text-[10px] uppercase font-bold text-neutral-400 mb-1 tracking-widest group-focus-within:text-neutral-900 transition-colors">Distance In Steps</label>
                 <input 
                   type="number" 
                   id="step-count" 
-                  placeholder="0,000" 
+                  placeholder="0" 
                   required
                   min="0"
                   max="100000"
-                  class="w-full text-4xl font-mono bg-transparent outline-none placeholder:text-neutral-200"
+                  class="w-full text-5xl font-mono bg-transparent outline-none placeholder:text-neutral-100 selection:bg-neutral-900 selection:text-white"
                 >
+                <div class="absolute bottom-0 left-0 w-0 h-0.5 bg-neutral-900 group-focus-within:w-full transition-all duration-700"></div>
               </div>
-              <div class="group border-b border-neutral-300 focus-within:border-neutral-900 transition-colors py-2">
-                <label for="step-date" class="block text-[10px] uppercase font-bold text-neutral-400 mb-1">Entry Date</label>
+              <div class="group border-b border-neutral-200 focus-within:border-neutral-900 transition-colors py-2">
+                <label for="step-date" class="block text-[10px] uppercase font-bold text-neutral-400 mb-1 tracking-widest">Entry Context</label>
                 <input 
                   type="date" 
                   id="step-date" 
-                  class="w-full font-mono bg-transparent outline-none text-neutral-600"
+                  class="w-full font-mono bg-transparent outline-none text-neutral-500 text-sm py-1"
                 >
               </div>
               <button 
                 type="submit" 
-                class="w-full bg-neutral-900 text-white font-bold py-4 px-6 uppercase tracking-widest text-xs hover:bg-neutral-800 transition-colors flex items-center justify-center gap-2"
+                class="group w-full bg-neutral-900 text-white font-bold py-5 px-6 uppercase tracking-[0.2em] text-[10px] hover:bg-neutral-800 transition-all active:scale-[0.98] flex items-center justify-center gap-3 rounded-sm"
               >
-                Record Entry
-                <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                Sync Data
+                <i data-lucide="arrow-right" class="w-3.5 h-3.5 transition-transform group-hover:translate-x-1"></i>
               </button>
             </form>
           </section>
 
-          <section id="stats-summary" class="grid grid-cols-2 md:grid-cols-3 gap-4">
-            <div class="bg-white p-6 border border-neutral-200 rounded-2xl shadow-sm">
-              <p class="text-[10px] uppercase font-bold text-neutral-400 mb-2">Daily Avg</p>
-              <p id="avg-steps" class="text-3xl font-mono">0</p>
+          <section id="stats-summary" class="stagger-index-3 grid grid-cols-2 gap-px bg-neutral-200 border border-neutral-200 rounded-3xl overflow-hidden shadow-[0_20px_50px_rgba(0,0,0,0.05)]">
+            <div class="bg-white p-8">
+              <p class="text-[9px] uppercase font-bold text-neutral-400 mb-4 tracking-widest">Daily Average</p>
+              <p id="avg-steps" class="text-4xl font-mono tracking-tighter">0</p>
             </div>
-            <div class="bg-white p-6 border border-neutral-200 rounded-2xl shadow-sm">
-              <p class="text-[10px] uppercase font-bold text-neutral-400 mb-2">Total Steps</p>
-              <p id="total-steps" class="text-3xl font-mono">0</p>
+            <div class="bg-white p-8">
+              <p class="text-[9px] uppercase font-bold text-neutral-400 mb-4 tracking-widest">Aggregate</p>
+              <p id="total-steps" class="text-4xl font-mono tracking-tighter">0</p>
             </div>
-            <div class="bg-white p-6 border border-neutral-200 rounded-2xl shadow-sm col-span-2 md:col-span-1 flex items-center justify-between">
+            <div class="bg-white p-8 col-span-2 flex items-center justify-between group cursor-help">
               <div>
-                <p class="text-[10px] uppercase font-bold text-neutral-400 mb-2">Today's Goal</p>
-                <p id="goal-percent" class="text-3xl font-mono">0%</p>
+                <p class="text-[9px] uppercase font-bold text-neutral-400 mb-2 tracking-widest flex items-center gap-2">
+                  Efficiency Index
+                  <span class="w-1.5 h-1.5 bg-neutral-100 rounded-full"></span>
+                </p>
+                <p id="goal-percent" class="text-4xl font-mono tracking-tighter">0%</p>
+                <p class="text-[8px] text-neutral-300 font-mono mt-1 uppercase">Target: 10k steps</p>
               </div>
-              <div class="relative w-12 h-12">
+              <div class="relative w-20 h-20 group-hover:scale-110 transition-transform duration-500">
                 <svg class="w-full h-full -rotate-90">
-                  <circle cx="24" cy="24" r="20" fill="none" stroke="#F5F5F5" stroke-width="4"></circle>
-                  <circle id="goal-circle" cx="24" cy="24" r="20" fill="none" stroke="#262626" stroke-width="4" stroke-dasharray="125.6" stroke-dashoffset="125.6" stroke-linecap="round" class="transition-[stroke-dashoffset] duration-1000 ease-out"></circle>
+                  <circle cx="40" cy="40" r="34" fill="none" class="stroke-neutral-50" stroke-width="4"></circle>
+                  <circle id="goal-circle" cx="40" cy="40" r="34" fill="none" stroke="currentColor" stroke-width="4" stroke-dasharray="213.6" stroke-dashoffset="213.6" stroke-linecap="round" class="text-neutral-900 transition-[stroke-dashoffset] duration-1000 ease-out"></circle>
                 </svg>
+                <div class="absolute inset-0 flex items-center justify-center">
+                  <i data-lucide="activity" class="w-4 h-4 text-neutral-200"></i>
+                </div>
               </div>
             </div>
           </section>
         </div>
 
-        <!-- Visualization & History Column -->
-        <div class="md:col-span-7 space-y-12">
-          <section>
-            <div class="flex justify-between items-center mb-6">
-              <h2 class="text-xs font-semibold uppercase tracking-widest text-neutral-400">Activity Trends</h2>
-              <div class="flex gap-2">
-                <span class="w-2 h-2 bg-neutral-900 rounded-full"></span>
-                <span class="text-[10px] font-mono text-neutral-400">7-Day View</span>
+        <!-- Right Side: Visualization & Feed -->
+        <div class="lg:col-span-7 space-y-20 stagger-in">
+          <section class="stagger-index-3">
+            <div class="flex justify-between items-center mb-8">
+              <h2 class="text-[10px] font-bold uppercase tracking-widest text-neutral-400">Kinetic Projection</h2>
+              <div class="flex items-center gap-3">
+                <div class="flex gap-1">
+                  <span class="w-1 h-1 bg-neutral-900 rounded-full"></span>
+                  <span class="w-1 h-1 bg-neutral-200 rounded-full"></span>
+                  <span class="w-1 h-1 bg-neutral-200 rounded-full"></span>
+                </div>
+                <span class="text-[9px] font-mono text-neutral-400 uppercase tracking-widest">7D Profile</span>
               </div>
             </div>
-            <div class="bg-white p-6 border border-neutral-200 rounded-3xl shadow-sm overflow-hidden">
-              <div id="chart-container" class="w-full h-48 flex items-end justify-between gap-1 relative">
-                <!-- Chart bars will be injected here -->
-                <div id="chart-empty" class="absolute inset-0 flex items-center justify-center text-neutral-300 font-mono text-xs uppercase tracking-widest">
-                  No data available
+            <div class="bg-white p-10 border border-neutral-100 rounded-[2.5rem] shadow-[0_20px_60px_-15px_rgba(0,0,0,0.03)] overflow-hidden">
+              <div id="chart-container" class="w-full h-56 flex items-end justify-between gap-3 relative">
+                <div id="chart-empty" class="absolute inset-0 flex flex-col items-center justify-center text-neutral-200 transition-opacity">
+                  <i data-lucide="activity" class="w-8 h-8 mb-4 stroke-1"></i>
+                  <p class="font-mono text-[9px] uppercase tracking-[0.3em]">Awaiting Data Input</p>
                 </div>
               </div>
             </div>
           </section>
 
-          <section>
-            <h2 class="text-xs font-semibold uppercase tracking-widest text-neutral-400 mb-6">History</h2>
-            <div id="history-list" class="space-y-1">
-              <!-- Entries will be injected here -->
-              <div class="text-neutral-400 font-mono text-xs uppercase tracking-widest py-8 border-t border-neutral-200">
-                Log your first steps to begin...
+          <section class="stagger-index-4">
+            <div class="flex items-center justify-between mb-8">
+              <h2 class="text-[10px] font-bold uppercase tracking-widest text-neutral-400">Chronicle</h2>
+              <div class="h-px flex-1 bg-neutral-100 ml-4"></div>
+            </div>
+            <div id="history-list" class="space-y-2">
+              <div class="text-neutral-300 font-mono text-[10px] uppercase tracking-[0.2em] py-12 text-center border border-dashed border-neutral-200 rounded-2xl">
+                History is currently blank
               </div>
             </div>
           </section>
         </div>
 
-      </div>
+      </main>
 
       <!-- Footer -->
-      <footer class="mt-24 pt-12 border-t border-neutral-200 flex flex-col md:flex-row justify-between items-center gap-4 text-neutral-400 font-mono text-[10px] uppercase tracking-widest">
-        <p>&copy; 2026 StepStride Engine</p>
-        <div class="flex gap-8">
-          <button id="clear-data" class="hover:text-red-500 transition-colors">Wipe All Data</button>
-          <a href="#" class="hover:text-neutral-900 transition-colors">Privacy</a>
+      <footer class="mt-32 pt-12 border-t border-neutral-100 flex flex-col sm:flex-row justify-between items-center gap-8 text-neutral-400 font-mono text-[9px] uppercase tracking-[0.2em]">
+        <div class="flex items-center gap-4">
+          <p>&copy; 2026 Movement.Sys</p>
+          <span class="w-1 h-1 bg-neutral-200 rounded-full"></span>
+          <p>Handcrafted logic</p>
+        </div>
+        <div class="flex gap-12">
+          <button id="clear-data" class="hover:text-red-500 transition-colors uppercase tracking-widest">Purge System Memory</button>
+          <a href="#" class="hover:text-neutral-900 transition-colors">Documentation</a>
         </div>
       </footer>
     </div>
