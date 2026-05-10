@@ -1,0 +1,6 @@
+{
+  "name": "StepStride",
+  "description": "A high-performance, vanilla JavaScript step tracker for logging daily activity, calculating trends, and visualizing progress.",
+  "requestFramePermissions": [],
+  "majorCapabilities": []
+}

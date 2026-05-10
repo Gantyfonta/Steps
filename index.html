@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>StepStride | Precision Step Tracker</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  </head>
+  <body class="bg-[#F5F5F5] font-sans text-neutral-900 selection:bg-neutral-900 selection:text-white">
+    <div id="app" class="max-w-4xl mx-auto px-6 py-12 md:py-24">
+      <!-- Header -->
+      <header class="mb-16 flex justify-between items-end">
+        <div>
+          <h1 id="brand-logo" class="text-xs font-bold uppercase tracking-[0.2em] mb-2 flex items-center gap-2">
+            <span class="w-2 h-2 bg-neutral-900 rounded-full"></span>
+            StepStride
+          </h1>
+          <p class="text-4xl md:text-6xl font-light tracking-tight leading-none">Your daily movement,<br/><span class="text-neutral-400 italic">quantified.</span></p>
+        </div>
+        <div class="hidden md:block text-right">
+          <p id="current-date" class="font-mono text-xs text-neutral-400 uppercase tracking-wider"></p>
+        </div>
+      </header>
+
+      <!-- Main Layout: Grid -->
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-8 md:gap-12">
+        
+        <!-- Action Column (Log Steps) -->
+        <div class="md:col-span-5 space-y-12">
+          <section>
+            <h2 class="text-xs font-semibold uppercase tracking-widest text-neutral-400 mb-6">Log Activity</h2>
+            <form id="step-form" class="space-y-4">
+              <div class="group border-b border-neutral-300 focus-within:border-neutral-900 transition-colors py-2">
+                <label for="step-count" class="block text-[10px] uppercase font-bold text-neutral-400 mb-1">Steps Count</label>
+                <input 
+                  type="number" 
+                  id="step-count" 
+                  placeholder="0,000" 
+                  required
+                  min="0"
+                  max="100000"
+                  class="w-full text-4xl font-mono bg-transparent outline-none placeholder:text-neutral-200"
+                >
+              </div>
+              <div class="group border-b border-neutral-300 focus-within:border-neutral-900 transition-colors py-2">
+                <label for="step-date" class="block text-[10px] uppercase font-bold text-neutral-400 mb-1">Entry Date</label>
+                <input 
+                  type="date" 
+                  id="step-date" 
+                  class="w-full font-mono bg-transparent outline-none text-neutral-600"
+                >
+              </div>
+              <button 
+                type="submit" 
+                class="w-full bg-neutral-900 text-white font-bold py-4 px-6 uppercase tracking-widest text-xs hover:bg-neutral-800 transition-colors flex items-center justify-center gap-2"
+              >
+                Record Entry
+                <i data-lucide="arrow-right" class="w-4 h-4"></i>
+              </button>
+            </form>
+          </section>
+
+          <section id="stats-summary" class="grid grid-cols-2 md:grid-cols-3 gap-4">
+            <div class="bg-white p-6 border border-neutral-200 rounded-2xl shadow-sm">
+              <p class="text-[10px] uppercase font-bold text-neutral-400 mb-2">Daily Avg</p>
+              <p id="avg-steps" class="text-3xl font-mono">0</p>
+            </div>
+            <div class="bg-white p-6 border border-neutral-200 rounded-2xl shadow-sm">
+              <p class="text-[10px] uppercase font-bold text-neutral-400 mb-2">Total Steps</p>
+              <p id="total-steps" class="text-3xl font-mono">0</p>
+            </div>
+            <div class="bg-white p-6 border border-neutral-200 rounded-2xl shadow-sm col-span-2 md:col-span-1 flex items-center justify-between">
+              <div>
+                <p class="text-[10px] uppercase font-bold text-neutral-400 mb-2">Today's Goal</p>
+                <p id="goal-percent" class="text-3xl font-mono">0%</p>
+              </div>
+              <div class="relative w-12 h-12">
+                <svg class="w-full h-full -rotate-90">
+                  <circle cx="24" cy="24" r="20" fill="none" stroke="#F5F5F5" stroke-width="4"></circle>
+                  <circle id="goal-circle" cx="24" cy="24" r="20" fill="none" stroke="#262626" stroke-width="4" stroke-dasharray="125.6" stroke-dashoffset="125.6" stroke-linecap="round" class="transition-[stroke-dashoffset] duration-1000 ease-out"></circle>
+                </svg>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <!-- Visualization & History Column -->
+        <div class="md:col-span-7 space-y-12">
+          <section>
+            <div class="flex justify-between items-center mb-6">
+              <h2 class="text-xs font-semibold uppercase tracking-widest text-neutral-400">Activity Trends</h2>
+              <div class="flex gap-2">
+                <span class="w-2 h-2 bg-neutral-900 rounded-full"></span>
+                <span class="text-[10px] font-mono text-neutral-400">7-Day View</span>
+              </div>
+            </div>
+            <div class="bg-white p-6 border border-neutral-200 rounded-3xl shadow-sm overflow-hidden">
+              <div id="chart-container" class="w-full h-48 flex items-end justify-between gap-1 relative">
+                <!-- Chart bars will be injected here -->
+                <div id="chart-empty" class="absolute inset-0 flex items-center justify-center text-neutral-300 font-mono text-xs uppercase tracking-widest">
+                  No data available
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section>
+            <h2 class="text-xs font-semibold uppercase tracking-widest text-neutral-400 mb-6">History</h2>
+            <div id="history-list" class="space-y-1">
+              <!-- Entries will be injected here -->
+              <div class="text-neutral-400 font-mono text-xs uppercase tracking-widest py-8 border-t border-neutral-200">
+                Log your first steps to begin...
+              </div>
+            </div>
+          </section>
+        </div>
+
+      </div>
+
+      <!-- Footer -->
+      <footer class="mt-24 pt-12 border-t border-neutral-200 flex flex-col md:flex-row justify-between items-center gap-4 text-neutral-400 font-mono text-[10px] uppercase tracking-widest">
+        <p>&copy; 2026 StepStride Engine</p>
+        <div class="flex gap-8">
+          <button id="clear-data" class="hover:text-red-500 transition-colors">Wipe All Data</button>
+          <a href="#" class="hover:text-neutral-900 transition-colors">Privacy</a>
+        </div>
+      </footer>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
+
